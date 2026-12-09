@@ -10,7 +10,7 @@ class SortClimbsFragment : DialogFragment() {
         val selected = requireArguments().getInt("sort")
 
         return AlertDialog.Builder(requireContext())
-            .setTitle("Sort climbs")
+            .cruxTitle("Sort climbs")
             .setSingleChoiceItems(
                 OPTIONS.toTypedArray(),
                 selected
@@ -28,6 +28,11 @@ class SortClimbsFragment : DialogFragment() {
             }
             .setNegativeButton("Cancel", null)
             .create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (requireDialog() as AlertDialog).cruxButtons()
     }
 
     companion object {

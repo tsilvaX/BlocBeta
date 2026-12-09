@@ -1,5 +1,24 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="bloc_background">#E5F0FF</color>
+    <color name="bloc_surface">#F8FCFF</color>
+    <color name="bloc_field">#D9E8FF</color>
+    <color name="bloc_text">#101737</color>
+    <color name="bloc_muted">#435A71</color>
+    <color name="bloc_control_outline">#637E94</color>
+    <color name="bloc_ink_lift">#26385B</color>
+    <color name="bloc_outline">#A7BCCD</color>
+    <color name="bloc_cyan">#A4F4FF</color>
+    <color name="bloc_on_cyan">#101737</color>
+    <color name="bloc_error">#A02A35</color>
+    <color name="bloc_ink">#101737</color>
+    <color name="bloc_on_ink">#F3FAFF</color>
+    <color name="bloc_on_ink_soft">#BCD4E6</color>
+    <color name="bloc_blue">#193B90</color>
+    <color name="bloc_deep_teal">#00636F</color>
+    <color name="bloc_sent_bg">#C4F3F5</color>
+    <color name="bloc_project_bg">#D7E4FF</color>
+    <color name="bloc_stock">#F9FBF4</color>
+    <color name="bloc_signal">#315BF7</color>
 </resources>

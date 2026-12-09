@@ -11,6 +11,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BlocBeta">
+        <provider
+            android:name=".ClimbCameraProvider"
+            android:authorities="${applicationId}.climb-camera"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/climb_photo_paths" />
+        </provider>
         <activity
             android:name=".ClimbEditorActivity"
             android:exported="false"

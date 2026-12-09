@@ -1,9 +1,20 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.BlocBeta" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Theme.BlocBeta" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bloc_background</item>
+        <item name="android:statusBarColor">@color/bloc_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/bloc_background</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="colorPrimary">@color/bloc_blue</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/bloc_deep_teal</item>
+        <item name="colorSurface">@color/bloc_surface</item>
+        <item name="colorOnSurface">@color/bloc_text</item>
+        <item name="colorOnSurfaceVariant">@color/bloc_muted</item>
+        <item name="colorOutline">@color/bloc_outline</item>
+        <item name="colorError">@color/bloc_error</item>
+        <item name="android:textColorPrimary">@color/bloc_text</item>
+        <item name="android:textColorSecondary">@color/bloc_muted</item>
+        <item name="android:colorBackground">@color/bloc_background</item>
     </style>
-
-    <style name="Theme.BlocBeta" parent="Base.Theme.BlocBeta" />
 </resources>

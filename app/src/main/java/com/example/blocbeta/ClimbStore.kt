@@ -14,14 +14,15 @@ data class Climb(
     val grade: Int,
     val status: String,
     val notes: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val photoName: String? = null
 ) {
     val gradeLabel: String
         get() = if (grade == -1) "VB" else "V$grade"
 }
 
-class ClimbStore private constructor(context: Context) :
-    SQLiteOpenHelper(context, "blocbeta.db", null, 1) {
+class ClimbStore private constructor(private val context: Context, name: String = "blocbeta.db") :
+    SQLiteOpenHelper(context, name, null, 2) {
 
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -35,7 +36,8 @@ class ClimbStore private constructor(context: Context) :
                 grade INTEGER NOT NULL,
                 status TEXT NOT NULL,
                 notes TEXT NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                photo_name TEXT
             )
             """.trimIndent()
         )
@@ -46,7 +48,7 @@ class ClimbStore private constructor(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        // Add a migration when the database structure changes.
+        if (oldVersion < 2) db.execSQL("ALTER TABLE climbs ADD COLUMN photo_name TEXT")
     }
 
     fun <T> runAsync(
@@ -90,7 +92,8 @@ class ClimbStore private constructor(context: Context) :
                     ),
                     createdAt = cursor.getLong(
                         cursor.getColumnIndexOrThrow("created_at")
-                    )
+                    ),
+                    photoName = cursor.getString(cursor.getColumnIndexOrThrow("photo_name"))
                 )
 
                 climbs.add(climb)
@@ -104,12 +107,16 @@ class ClimbStore private constructor(context: Context) :
         require(climb.name.isNotBlank())
         require(climb.grade in -1..17)
         require(climb.status in STATUSES)
+        val previousPhoto = if (climb.id == 0L) null else existingPhoto(climb.id)
+        require(climb.photoName == null || climb.photoName == previousPhoto ||
+            ClimbPhotos.exists(context, climb.photoName))
 
         val values = ContentValues().apply {
             put("name", climb.name.trim())
             put("grade", climb.grade)
             put("status", climb.status)
             put("notes", climb.notes.trim())
+            put("photo_name", climb.photoName)
         }
 
         if (climb.id == 0L) {
@@ -132,10 +139,19 @@ class ClimbStore private constructor(context: Context) :
             "This climb no longer exists."
         }
 
+        if (previousPhoto != climb.photoName) ClimbPhotos.delete(context, previousPhoto)
         return climb.id
     }
 
+    fun deleteDraftPhoto(name: String?) { ClimbPhotos.delete(context, name) }
+
+    private fun existingPhoto(id: Long): String? =
+        readableDatabase.query(
+            "climbs", arrayOf("photo_name"), "id = ?", arrayOf(id.toString()), null, null, null
+        ).use { if (it.moveToFirst()) it.getString(0) else null }
+
     fun delete(id: Long) {
+        val previousPhoto = existingPhoto(id)
         val deleted = writableDatabase.delete(
             "climbs",
             "id = ?",
@@ -145,9 +161,12 @@ class ClimbStore private constructor(context: Context) :
         check(deleted == 1) {
             "This climb no longer exists."
         }
+        ClimbPhotos.delete(context, previousPhoto)
     }
 
     companion object {
+        internal fun openForTest(context: Context, name: String) = ClimbStore(context, name)
+
         val STATUSES = listOf(
             "In progress",
             "Completed",
