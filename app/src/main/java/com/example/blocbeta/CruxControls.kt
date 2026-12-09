@@ -84,19 +84,19 @@ internal fun Spinner.cruxSpinner() {
 internal fun MaterialButton.cruxTool(tool: CruxIcon, active: Boolean = false) {
     val fill = if (active) R.color.bloc_blue else if (tool == CruxIcon.REFRESH) R.color.bloc_stock else R.color.bloc_cyan
     val foreground = if (active) R.color.bloc_on_ink else R.color.bloc_ink
-    shapeAppearanceModel = context.inkShape(if (tool == CruxIcon.SORT) 16 else 10)
-    backgroundTintList = ColorStateList.valueOf(context.getColor(fill))
-    strokeWidth = context.dp(1)
-    strokeColor = ColorStateList.valueOf(context.getColor(R.color.bloc_blue))
-    rippleColor = ColorStateList.valueOf(context.getColor(R.color.bloc_outline))
-    setTextColor(context.getColor(foreground))
+    val shape = when (tool) {
+        CruxIcon.SORT -> HoldShape.CRIMP
+        CruxIcon.FILTER -> HoldShape.PINCH
+        else -> HoldShape.SLOPER
+    }
+    styleHold(shape, fill, foreground)
     typeface = context.inkDisplay()
-    textSize = 19f
-    minHeight = context.dp(48)
+    textSize = if (resources.configuration.screenWidthDp < 360) 17f else 19f
+    minHeight = context.dp(52)
     icon = tool.drawable(context, foreground)
     iconTint = ColorStateList.valueOf(context.getColor(foreground))
     iconSize = context.dp(18)
-    iconPadding = context.dp(5)
+    iconPadding = context.dp(4)
     iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
 }
 
@@ -118,7 +118,13 @@ internal fun AlertDialog.cruxButtons() {
             typeface = context.inkDisplay()
             textSize = 18f
             isAllCaps = false
-            setTextColor(context.getColor(R.color.bloc_blue))
+            minHeight = context.dp(48)
+            setPaddingRelative(context.dp(12), context.dp(6), context.dp(12), context.dp(5))
+            styleHold(
+                if (id == AlertDialog.BUTTON_POSITIVE) HoldShape.PINCH else HoldShape.RAIL,
+                if (id == AlertDialog.BUTTON_POSITIVE) R.color.bloc_cyan else R.color.bloc_stock,
+                quiet = true
+            )
         }
     }
 }

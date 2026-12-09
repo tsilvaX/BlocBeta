@@ -110,12 +110,10 @@ class ProfileFragment : Fragment() {
             setImageResource(R.drawable.ic_bloc_mark)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(context.dp(42), context.dp(42)))
-        val headerName = label(context, "BlocBeta", 31f, heavy = true).apply {
-            typeface = context.inkDisplay()
-            letterSpacing = .01f
-            setPadding(context.dp(10), 0, 0, 0)
-        }
-        header.addView(headerName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val headerName = BlocNameView(context)
+        header.addView(headerName, LinearLayout.LayoutParams(context.dp(128), context.dp(30)).apply {
+            marginStart = context.dp(11)
+        })
         shell.addView(header)
 
         val journal = journalPage(context)
@@ -128,17 +126,30 @@ class ProfileFragment : Fragment() {
         shell.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val dock = LinearLayout(context).apply {
-            setPadding(context.dp(10), context.dp(5), context.dp(10), context.dp(5))
-            setBackgroundColor(context.getColor(R.color.bloc_ink))
-            gravity = Gravity.CENTER_VERTICAL
+            // Only the painted navy strip is inset. The row reserves space for the whole jug,
+            // so the part above the bar is also in bounds and can be tapped.
+            background = android.graphics.drawable.InsetDrawable(
+                android.graphics.drawable.ColorDrawable(context.getColor(R.color.bloc_ink)),
+                0, context.dp(20), 0, 0
+            )
+            setPadding(context.dp(10), context.dp(2), context.dp(10), context.dp(3))
+            minimumHeight = context.dp(74)
+            isBaselineAligned = false
+            gravity = Gravity.BOTTOM
         }
         val journalButton = dockButton(context, "Journal")
-        val logButton = dockButton(context, "+ Log climb")
+        val logButton = dockButton(context, "+ Log climb").apply {
+            minHeight = context.dp(67)
+            textSize = if (resources.configuration.screenWidthDp < 360) 18f else 21f
+            setPadding(context.dp(5), context.dp(12), context.dp(5), context.dp(4))
+            styleHold(HoldShape.JUG, R.color.bloc_cyan)
+        }
         val progressButton = dockButton(context, "Progress")
         for (button in listOf(journalButton, logButton, progressButton)) {
-            dock.addView(button, LinearLayout.LayoutParams(0, -2, if (button == logButton) 1.3f else 1f).apply {
+            dock.addView(button, LinearLayout.LayoutParams(0, -2, if (button == logButton) 1.50f else 1f).apply {
                 marginStart = context.dp(3)
                 marginEnd = context.dp(3)
+                if (button != logButton) topMargin = context.dp(16)
             })
         }
         fun showPage(inProgress: Boolean) {
@@ -154,7 +165,6 @@ class ProfileFragment : Fragment() {
         journalButton.setOnClickListener { showPage(false) }
         progressButton.setOnClickListener { showPage(true) }
         logButton.setOnClickListener { openClimb() }
-        paintDock(context, logButton, selected = false, primary = true)
         showPage(progressOpen)
         shell.addView(dock)
         shell.requestFocus()
@@ -310,25 +320,9 @@ class ProfileFragment : Fragment() {
         textSize = 19f
     }
 
-    private fun paintDock(context: Context, button: MaterialButton, selected: Boolean, primary: Boolean = false) {
-        val fill = if (primary) R.color.bloc_cyan else R.color.bloc_ink
-        if (primary) {
-            button.shapeAppearanceModel = button.shapeAppearanceModel.toBuilder()
-                .setTopRightCorner(com.google.android.material.shape.CutCornerTreatment())
-                .setTopRightCornerSize(context.dp(12).toFloat())
-                .setBottomLeftCorner(com.google.android.material.shape.CutCornerTreatment())
-                .setBottomLeftCornerSize(context.dp(12).toFloat())
-                .build()
-            button.typeface = context.inkDisplay()
-            button.textSize = 21f
-        }
-        val ink = when {
-            primary -> R.color.bloc_ink
-            selected -> R.color.bloc_cyan
-            else -> R.color.bloc_on_ink
-        }
-        button.backgroundTintList = ColorStateList.valueOf(context.getColor(fill))
-        button.setTextColor(context.getColor(ink))
+    private fun paintDock(context: Context, button: MaterialButton, selected: Boolean) {
+        button.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+        button.setTextColor(context.getColor(if (selected) R.color.bloc_cyan else R.color.bloc_on_ink))
         button.rippleColor = ColorStateList.valueOf(context.getColor(R.color.bloc_outline))
     }
 
